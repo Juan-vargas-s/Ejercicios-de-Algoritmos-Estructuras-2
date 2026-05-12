@@ -1,0 +1,89 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  background: #f7f7f5;
+  color: #27323f;
+}
+
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  border-bottom: 1px solid #d8dee6;
+  background: #fff;
+}
+
+.brand {
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.site-nav a {
+  text-decoration: none;
+  color: #27323f;
+  border: 1px solid #cfd7e1;
+  padding: 8px 12px;
+  background: #f1f5f9;
+}
+
+.site-nav a.active {
+  background: #d9e9ff;
+  border-color: #6d9de8;
+}
+
+.presentation {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 24px 40px;
+}
+
+.hero-card,
+.choice-card {
+  background: #fff;
+  border: 1px solid #d8dee6;
+  padding: 22px;
+}
+
+.hero-card { margin-bottom: 18px; }
+
+.eyebrow {
+  margin: 0 0 8px;
+  text-transform: uppercase;
+  letter-spacing: .18em;
+  font-size: .78rem;
+  color: #6a7280;
+}
+
+.hero-card h1 {
+  margin: 0 0 10px;
+  font-size: 2rem;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.choice-card {
+  text-decoration: none;
+  color: inherit;
+}
+
+.choice-card h2 { margin: 0 0 10px; }
+.choice-card p { margin: 0; line-height: 1.6; color: #4f5b68; }
+
+@media (max-width: 800px) {
+  .site-header, .cards-grid { grid-template-columns: 1fr; display: grid; }
+  .site-header { justify-content: start; }
+}

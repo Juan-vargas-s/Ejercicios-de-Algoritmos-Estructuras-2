@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Método de Escalada</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">Algoritmos Interactivos</div>
+    <nav class="site-nav" aria-label="Navegación principal">
+      <a href="../index.html">Inicio</a>
+      <a href="../Astar/Astar.html">A*</a>
+      <a href="index.html" class="active">Escalada</a>
+    </nav>
+  </header>
+  <main class="app">
+    <section class="hero panel">
+      <div>
+        <p class="eyebrow">Estructuras Discretas 2</p>
+        <h1>Método de Escalada</h1>
+        <p class="lead">Recorrer el grafo hasta alcanzar una solución usando Escalada Simple y Escalada por Máxima Pendiente.</p>
+      </div>
+      <div class="hero-note">
+        Soluciones: <strong>L</strong> y <strong>Z</strong><br>
+        Criterio: mayor heurística = mayor deseabilidad
+      </div>
+    </section>
+
+    <section class="panel problem-panel">
+      <h2>Planteamiento del problema</h2>
+      <p>Recorra el siguiente grafo, hasta alcanzar la solución, utilizando el Método de Escalada Simple y Escalada por Máxima Pendiente, indicando por cada método utilizado la secuencia de nodos visitados y generados. Los nodos se recorren de izquierda a derecha.</p>
+
+      <div class="legend-grid">
+        <div class="legend-box"><strong>L</strong> y <strong>Z</strong> son solución</div>
+        <div class="legend-box">Mayor heurística = mayor deseabilidad</div>
+        <div class="legend-box">Recorrido: izquierda a derecha</div>
+      </div>
+    </section>
+
+    <section class="top-layout">
+      <article class="graph-column">
+        <section class="panel graph-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Grafo</h2>
+              <p class="panel-subtitle">Visualización del recorrido y de los nodos evaluados.</p>
+            </div>
+          </div>
+          <svg id="graph" viewBox="0 0 1200 620" aria-label="Grafo de escalada"></svg>
+          <div class="button-row">
+            <div class="button-group">
+              <button id="runSimple">Ejecutar Escalada Simple</button>
+              <button id="runSteep">Ejecutar Máxima Pendiente</button>
+            </div>
+            <div class="button-group secondary">
+              <button id="nextBtn" disabled>Siguiente paso</button>
+              <button id="autoBtn" disabled>Auto</button>
+              <button id="resetBtn">Reiniciar</button>
+            </div>
+          </div>
+        </section>
+      </article>
+
+      <aside class="results-sidebar">
+        <article class="panel info-panel">
+          <h2>Escalada Simple</h2>
+          <div class="stat"><span>Visitados</span><strong id="simpleVisited">-</strong></div>
+          <div class="stat"><span>Generados</span><strong id="simpleGenerated">-</strong></div>
+          <div class="stat"><span>Secuencia</span><strong id="simplePath">-</strong></div>
+        </article>
+
+        <article class="panel info-panel">
+          <h2>Máxima Pendiente</h2>
+          <div class="stat"><span>Visitados</span><strong id="steepVisited">-</strong></div>
+          <div class="stat"><span>Generados</span><strong id="steepGenerated">-</strong></div>
+          <div class="stat"><span>Secuencia</span><strong id="steepPath">-</strong></div>
+        </article>
+
+        <article class="panel log-panel side-log">
+          <h2>Registro</h2>
+          <div id="log" class="log"></div>
+        </article>
+      </aside>
+    </section>
+
+    <section class="panel algorithm-panel">
+      <div class="algorithm-header">
+        <div>
+          <h2>Algoritmos</h2>
+          <p class="section-note">Selecciona el formato para ver el pseudocódigo o la implementación en JavaScript de ambos métodos.</p>
+        </div>
+        <label class="mode-select">
+          <span>Mostrar como</span>
+          <select id="codeMode" aria-label="Selector de formato de los algoritmos">
+            <option value="pseudo">Pseudocódigo</option>
+            <option value="js">JavaScript</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="algorithm-grid">
+        <article class="code-card">
+          <h3 id="simpleCodeTitle">Escalada Simple</h3>
+          <pre><code id="simpleCodeBlock"></code></pre>
+        </article>
+
+        <article class="code-card">
+          <h3 id="steepCodeTitle">Escalada por Máxima Pendiente</h3>
+          <pre><code id="steepCodeBlock"></code></pre>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

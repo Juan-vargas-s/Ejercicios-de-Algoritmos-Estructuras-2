@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Algoritmo A* - Ciudades 1 a 8</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">Algoritmos Interactivos</div>
+    <nav class="site-nav" aria-label="Navegación principal">
+      <a href="../index.html">Inicio</a>
+      <a href="./Astar.html" class="active">A*</a>
+      <a href="../escalada/index.html">Escalada</a>
+    </nav>
+  </header>
+  <main class="app">
+    <section class="hero panel">
+      <div>
+        <p class="eyebrow">Estructuras Discretas 2</p>
+        <h1>Aplicación del algoritmo A*</h1>
+        <p class="lead">Hallar el camino que une las ciudades 1 y 8 usando la distancia por carretera y la heurística de distancia en línea recta.</p>
+      </div>
+      <div class="hero-note" id="summary">Presiona <strong>Iniciar</strong> para ver la ejecución paso a paso.</div>
+    </section>
+
+    <section class="panel problem-panel">
+      <h2>Planteamiento original del problema</h2>
+      <p>Aplicar el algoritmo A* para hallar el camino que une las ciudades 1 y 8. Las distancias por carretera entre las distintas ciudades vienen especificadas por la siguiente tabla. Además, se dispone de la distancia aérea en línea recta desde cada ciudad hasta la ciudad destino.</p>
+
+      <div class="tables-grid">
+        <article class="table-card">
+          <h3>Distancias por carretera</h3>
+          <div class="table-wrap">
+            <table aria-label="Tabla de distancias por carretera">
+              <thead>
+                <tr>
+                  <th>Desde</th><th>Hacia 2</th><th>Hacia 3</th><th>Hacia 4</th><th>Hacia 5</th><th>Hacia 6</th><th>Hacia 7</th><th>Hacia 8</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th>1</th><td>200</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+                <tr><th>2</th><td>200</td><td>150</td><td>350</td><td>450</td><td>—</td><td>—</td><td>—</td></tr>
+                <tr><th>3</th><td>—</td><td>150</td><td>—</td><td>400</td><td>225</td><td>—</td><td>—</td></tr>
+                <tr><th>4</th><td>—</td><td>350</td><td>—</td><td>300</td><td>—</td><td>—</td><td>—</td></tr>
+                <tr><th>5</th><td>—</td><td>450</td><td>400</td><td>300</td><td>—</td><td>250</td><td>—</td></tr>
+                <tr><th>6</th><td>—</td><td>—</td><td>225</td><td>—</td><td>—</td><td>450</td><td>—</td></tr>
+                <tr><th>7</th><td>—</td><td>—</td><td>—</td><td>250</td><td>450</td><td>—</td><td>125</td></tr>
+                <tr><th>8</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>125</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="table-card">
+          <h3>Distancia en línea recta a la ciudad 8</h3>
+          <div class="table-wrap">
+            <table aria-label="Tabla heurística">
+              <thead>
+                <tr><th>Ciudad</th><th>h(n)</th></tr>
+              </thead>
+              <tbody>
+                <tr><th>1</th><td>800</td></tr>
+                <tr><th>2</th><td>650</td></tr>
+                <tr><th>3</th><td>500</td></tr>
+                <tr><th>4</th><td>650</td></tr>
+                <tr><th>5</th><td>325</td></tr>
+                <tr><th>6</th><td>375</td></tr>
+                <tr><th>7</th><td>125</td></tr>
+                <tr><th>8</th><td>0</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <article class="panel graph-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Mapa de ciudades</h2>
+            <p class="panel-subtitle">Grafo interactivo con el camino final resaltado.</p>
+          </div>
+          <div class="controls">
+            <button id="startBtn">Iniciar</button>
+            <button id="stepBtn" disabled>Siguiente paso</button>
+            <button id="autoBtn" disabled>Ejecución automática</button>
+            <button id="resetBtn">Reiniciar</button>
+          </div>
+        </div>
+        <svg id="graph" viewBox="0 0 900 520" aria-label="Grafo de ciudades"></svg>
+      </article>
+
+      <aside class="sidebar">
+        <section class="panel info-panel state-panel">
+          <h2>Estado</h2>
+          <div class="state-grid">
+            <div class="stat accent"><span>Actual</span><strong id="currentNode">-</strong></div>
+            <div class="stat"><span>Open Set</span><strong id="openSet">-</strong></div>
+            <div class="stat"><span>Closed Set</span><strong id="closedSet">-</strong></div>
+          </div>
+        </section>
+
+        <section class="panel info-panel log-panel">
+          <h2>Registro</h2>
+          <div id="log" class="log"></div>
+        </section>
+
+        <section class="panel info-panel result-panel">
+          <h2>Resultado</h2>
+          <div id="result" class="result">Aún no calculado.</div>
+        </section>
+      </aside>
+    </section>
+
+    <section class="panel algorithm-panel">
+      <div class="algorithm-header">
+        <div>
+          <h2>Cómo se estructura el algoritmo</h2>
+          <p class="section-note">Usa el selector para alternar entre la explicación en pseudocódigo y la implementación en JavaScript.</p>
+        </div>
+        <label class="mode-select">
+          <span>Mostrar como</span>
+          <select id="codeMode" aria-label="Selector de formato del algoritmo">
+            <option value="pseudo">Pseudocódigo</option>
+            <option value="js">JavaScript</option>
+          </select>
+        </label>
+      </div>
+
+      <article class="code-card">
+        <h3 id="codeTitle">Pseudocódigo</h3>
+        <pre><code id="codeBlock"></code></pre>
+      </article>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
