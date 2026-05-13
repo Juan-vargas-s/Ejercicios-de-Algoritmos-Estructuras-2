@@ -160,7 +160,7 @@ button {
 
 .node circle { stroke: #7f8b98; stroke-width: 4.5; }
 .node text { font-size: 18px; font-weight: 700; fill: #27323f; }
-.node .small { font-size: 12px; font-weight: 600; fill: #5a6672; }
+.node .small { font-size: 20px; font-weight: 600; fill: #5a6672; }
 .node.unvisited circle { fill: #f8f8f2; }
 .node.generated circle { fill: #f3ecd0; }
 .node.current circle { fill: #d7e8f6; }

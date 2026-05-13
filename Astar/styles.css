@@ -327,7 +327,7 @@ button:disabled {
 .node.path circle { fill: #dcefe2; }
 
 .node .small {
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 600;
   fill: #5a6672;
 }
