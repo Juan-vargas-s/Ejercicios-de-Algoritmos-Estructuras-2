@@ -1,31 +1,42 @@
 const graph = {
-  A: ['B', 'C', 'D'],
-  B: ['E', 'F'],
-  C: ['G', 'H', 'J'],
-  D: ['K'],
-  E: ['L'],
-  F: ['Z'],
-  G: ['P', 'Q'],
-  H: ['Q'],
-  J: ['Q'],
-  K: ['W'],
+  A: ['D', 'O', 'G'],
+  D: ['B', 'J'],
+  O: ['C', 'E'],
+  G: [],
+  B: [],
+  J: ['H', 'K'],
+  H: [],
+  K: ['L'],
   L: [],
-  P: [],
-  Q: ['Z'],
+  C: ['W', 'P'],
   W: [],
-  Z: []
+  P: [],
+  E: ['Z', 'F'],
+  Z: [],
+  F: [],
 };
 
 const heuristic = {
-  A: 1, B: 3, C: 4, D: 1, E: 4, F: 6, G: 4, H: 4, J: 0,
-  K: 5, L: Infinity, P: 2, Q: 3, W: Infinity, Z: Infinity
+  A: 1, B: 3, C: 6, D: 1, E: 4, F: 6, G: 2, H: 4, J: 4,
+  K: 5, L: Infinity, O: 3, P: 4, W: 8, Z: Infinity
 };
 
 const positions = {
-  A: { x: 80, y: 300 }, B: { x: 285, y: 200 }, C: { x: 285, y: 360 }, D: { x: 285, y: 480 },
-  E: { x: 520, y: 150 }, F: { x: 520, y: 250 }, G: { x: 520, y: 350 }, H: { x: 520, y: 430 },
-  J: { x: 520, y: 530 }, K: { x: 760, y: 480 }, L: { x: 1010, y: 150 }, P: { x: 760, y: 320 },
-  Q: { x: 760, y: 430 }, W: { x: 1010, y: 480 }, Z: { x: 1010, y: 300 }
+  A: { x: 600, y: 60 },
+  D: { x: 290, y: 165 },
+  O: { x: 600, y: 165 },
+  G: { x: 910, y: 165 },
+  B: { x: 150, y: 290 },
+  J: { x: 430, y: 290 },
+  C: { x: 600, y: 290 },
+  E: { x: 900, y: 290 },
+  H: { x: 150, y: 430 },
+  K: { x: 430, y: 430 },
+  W: { x: 520, y: 430 },
+  P: { x: 700, y: 430 },
+  Z: { x: 820, y: 430 },
+  F: { x: 1020, y: 430 },
+  L: { x: 430, y: 560 }
 };
 
 const solutions = new Set(['L', 'Z']);
@@ -34,6 +45,7 @@ const svg = document.getElementById('graph');
 const logEl = document.getElementById('log');
 const runSimpleBtn = document.getElementById('runSimple');
 const runSteepBtn = document.getElementById('runSteep');
+const prevBtn = document.getElementById('prevBtn');
 const nextBtn = document.getElementById('nextBtn');
 const autoBtn = document.getElementById('autoBtn');
 const resetBtn = document.getElementById('resetBtn');
@@ -56,6 +68,7 @@ let activeMode = null;
 let activeSteps = [];
 let activeStepIndex = 0;
 let autoTimer = null;
+let currentState = null;
 
 const codeSnippets = {
   pseudo: {
@@ -92,7 +105,7 @@ Fin`
 2.   let current = 'A';
 3.   while (current && !solutions.has(current)) {
 4.     const children = graph[current] || [];
-5.     const next = children.find((child) => heuristic[child] >= heuristic[current]);
+ 5.     const next = children.find((child) => heuristic[child] > heuristic[current]);
 6.     if (!next) break;
 7.     current = next;
 8.   }
@@ -174,6 +187,12 @@ function stopAuto() {
   autoBtn.textContent = 'Auto';
 }
 
+function syncControls() {
+  prevBtn.disabled = !activeMode || activeStepIndex <= 1;
+  nextBtn.disabled = !activeMode || activeStepIndex >= activeSteps.length;
+  autoBtn.disabled = !activeMode || activeSteps.length === 0;
+}
+
 function markPath(path) {
   path.forEach((id) => nodeEls[id].classList.add('solution'));
   for (let i = 0; i < path.length - 1; i += 1) {
@@ -195,12 +214,16 @@ function buildSimpleSteps() {
     visited.push(current);
     path.push(current);
 
-    children.forEach((child) => {
+    let next = null;
+    for (const child of children) {
       if (!generated.includes(child)) generated.push(child);
       steps.push({ type: 'generate', node: child, log: `Generado: ${child} desde ${current}`, visited: [...visited], generated: [...generated], path: [...path] });
-    });
+      if (heuristic[child] > heuristic[current]) {
+        next = child;
+        break;
+      }
+    }
 
-    const next = children.find((child) => heuristic[child] >= heuristic[current]);
     if (!next) {
       steps.push({ type: 'stop', log: `Sin mejora desde ${current}, se detiene.`, visited: [...visited], generated: [...generated], path: [...path] });
       break;
@@ -257,6 +280,7 @@ function buildSteepSteps() {
 }
 
 function applyStep(step, prefix) {
+  currentState = step;
   clearClasses();
   if (step.path) {
     step.path.forEach((id) => nodeEls[id].classList.add('current'));
@@ -291,30 +315,37 @@ function applyStep(step, prefix) {
   logEl.textContent = step.log;
 }
 
+function applyCurrentState() {
+  if (!currentState || !activeMode) return;
+  applyStep(currentState, activeMode);
+}
+
 function startMode(mode) {
   stopAuto();
   activeMode = mode;
   setActiveButton(mode);
   activeSteps = mode === 'simple' ? buildSimpleSteps() : buildSteepSteps();
   activeStepIndex = 0;
-  nextBtn.disabled = false;
-  autoBtn.disabled = false;
   autoBtn.textContent = 'Auto';
   if (activeSteps.length) {
-    applyStep(activeSteps[0], mode);
-    activeStepIndex = 1;
+    currentState = null;
+    advanceStep();
   }
+  syncControls();
 }
 
 function advanceStep() {
   if (!activeMode || activeStepIndex >= activeSteps.length) return;
   applyStep(activeSteps[activeStepIndex], activeMode);
   activeStepIndex += 1;
-  if (activeStepIndex >= activeSteps.length) {
-    nextBtn.disabled = true;
-    autoBtn.disabled = true;
-    stopAuto();
-  }
+  syncControls();
+}
+
+function previousStep() {
+  if (!activeMode || activeStepIndex <= 1) return;
+  activeStepIndex -= 1;
+  applyStep(activeSteps[activeStepIndex - 1], activeMode);
+  syncControls();
 }
 
 function resetAll() {
@@ -323,6 +354,7 @@ function resetAll() {
   setActiveButton(null);
   activeSteps = [];
   activeStepIndex = 0;
+  currentState = null;
   clearClasses();
   simpleVisitedEl.textContent = '-';
   simpleGeneratedEl.textContent = '-';
@@ -331,8 +363,7 @@ function resetAll() {
   steepGeneratedEl.textContent = '-';
   steepPathEl.textContent = '-';
   logEl.textContent = '';
-  nextBtn.disabled = true;
-  autoBtn.disabled = true;
+  syncControls();
 }
 
 function renderCode(mode) {
@@ -349,6 +380,7 @@ renderCode(codeMode.value);
 
 runSimpleBtn.addEventListener('click', () => startMode('simple'));
 runSteepBtn.addEventListener('click', () => startMode('steep'));
+prevBtn.addEventListener('click', previousStep);
 nextBtn.addEventListener('click', advanceStep);
 autoBtn.addEventListener('click', () => {
   if (!activeMode || autoBtn.disabled) return;

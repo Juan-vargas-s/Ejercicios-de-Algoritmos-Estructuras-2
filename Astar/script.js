@@ -30,6 +30,7 @@ const openEl = document.getElementById('openSet');
 const closedEl = document.getElementById('closedSet');
 const summaryEl = document.getElementById('summary');
 const startBtn = document.getElementById('startBtn');
+const prevBtn = document.getElementById('prevBtn');
 const stepBtn = document.getElementById('stepBtn');
 const autoBtn = document.getElementById('autoBtn');
 const resetBtn = document.getElementById('resetBtn');
@@ -41,6 +42,7 @@ let steps = [];
 let stepIndex = 0;
 let running = false;
 let autoTimer = null;
+let currentSnapshots = [];
 const nodeEls = {};
 const edgeEls = {};
 
@@ -321,15 +323,24 @@ function render(state) {
   }
 }
 
+function syncControls() {
+  prevBtn.disabled = !running || stepIndex <= 1;
+  stepBtn.disabled = !running || stepIndex >= steps.length;
+  autoBtn.disabled = !running || steps.length === 0;
+}
+
 function showCurrentStep() {
   if (stepIndex >= steps.length) return;
   render(steps[stepIndex]);
   stepIndex += 1;
-  if (stepIndex >= steps.length) {
-    stepBtn.disabled = true;
-    autoBtn.disabled = true;
-    running = false;
-  }
+  syncControls();
+}
+
+function showPreviousStep() {
+  if (!running || stepIndex <= 1) return;
+  stepIndex -= 1;
+  render(steps[stepIndex - 1]);
+  syncControls();
 }
 
 function stopAuto() {
@@ -342,12 +353,11 @@ startBtn.addEventListener('click', () => {
   steps = aStar(1, 8);
   stepIndex = 0;
   running = true;
-  stepBtn.disabled = false;
-  autoBtn.disabled = false;
   resultEl.textContent = 'A* iniciado.';
   showCurrentStep();
 });
 
+prevBtn.addEventListener('click', showPreviousStep);
 stepBtn.addEventListener('click', () => showCurrentStep());
 
 autoBtn.addEventListener('click', () => {
@@ -372,8 +382,7 @@ resetBtn.addEventListener('click', () => {
   steps = [];
   stepIndex = 0;
   running = false;
-  stepBtn.disabled = true;
-  autoBtn.disabled = true;
+  syncControls();
   currentEl.textContent = '-';
   openEl.textContent = '-';
   closedEl.textContent = '-';
@@ -388,6 +397,7 @@ buildGraph();
 clearNodeClasses();
 resultEl.textContent = 'Aún no calculado.';
 renderCode(codeMode.value);
+syncControls();
 
 codeMode.addEventListener('change', () => {
   renderCode(codeMode.value);
